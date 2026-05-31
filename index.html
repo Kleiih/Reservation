@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Réservation Restaurant </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e2a2a, #2a3b3b);
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .card {
+            max-width: 520px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(14px);
+            border-radius: 2rem;
+            padding: 2rem 1.8rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 215, 150, 0.3);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFD89B, #C7E9FB);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub {
+            color: #f0e6c5;
+            margin-bottom: 1.8rem;
+            font-weight: 300;
+            font-size: 0.9rem;
+            border-bottom: 1px dashed rgba(255,215,150,0.5);
+            display: inline-block;
+            padding-bottom: 0.3rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            color: #FFE4B5;
+            font-weight: 500;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border: none;
+            border-radius: 2rem;
+            background: rgba(255,255,240,0.2);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            background: rgba(255,255,240,0.3);
+            box-shadow: 0 0 0 3px rgba(255, 200, 120, 0.6);
+        }
+
+        input::placeholder {
+            color: rgba(255,255,220,0.7);
+        }
+
+        select option {
+            background: #2a3b3b;
+            color: white;
+        }
+
+        button {
+            background: linear-gradient(95deg, #ff8c5a, #ff5e7c);
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding: 0.9rem 1.5rem;
+            border-radius: 3rem;
+            width: 100%;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+            margin-top: 0.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            background: linear-gradient(95deg, #ff7340, #ff4a6e);
+        }
+
+        /* Zone surprise */
+        .surprise {
+            display: none;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 2px solid rgba(255,215,150,0.6);
+            animation: fadeInUp 0.7s ease-out;
+        }
+
+        .surprise.active {
+            display: block;
+        }
+
+        .question {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #FFB347, #FF6A88);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 1rem 0;
+            line-height: 1.3;
+        }
+
+        .heart {
+            font-size: 3rem;
+            animation: pulse 1.2s infinite;
+            display: inline-block;
+        }
+
+        .btn-reponse {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1.5rem 0 1rem;
+        }
+
+        .btn-oui, .btn-non {
+            padding: 0.7rem 1.8rem;
+            border: none;
+            border-radius: 3rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-oui {
+            background: #4caf50;
+            color: white;
+            box-shadow: 0 4px 12px #4caf5070;
+        }
+
+        .btn-oui:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        .btn-non {
+            background: #888;
+            color: #ddd;
+            cursor: not-allowed;
+            opacity: 0.6;
+            box-shadow: none;
+        }
+
+        .btn-non:hover {
+            transform: none;
+            background: #888;
+        }
+
+        #reponseMessage {
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            background: rgba(0,0,0,0.6);
+            display: inline-block;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            color: #fff0c0;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        footer {
+            margin-top: 1rem;
+            font-size: 0.7rem;
+            color: rgba(255,235,190,0.7);
+        }
+
+        .fixed-date {
+            background: rgba(255,215,150,0.25);
+            border-radius: 1rem;
+            padding: 0.3rem 0.6rem;
+            display: inline-block;
+            font-size: 0.85rem;
+            margin-bottom: 0.3rem;
+            color: #FFE4B5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card" id="mainCard">
+    <h1>🍽️ RESTAURANT GOURMAND 🍷</h1>
+    <div class="sub">Réservation pour une soirée unique</div>
+
+    <!-- Formulaire de réservation -->
+    <div id="formContainer">
+        <div class="input-group">
+            <label>👤 Nom pour la réservation</label>
+            <input type="text" id="nomResa" placeholder="Votre nom / prénom" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label>👥 Nombre de personnes</label>
+            <input type="number" id="nbPersonnes" min="1" max="20" value="2" step="1">
+        </div>
+        <div class="input-group">
+            <label>📅 Date (fixée au mardi 2 juin)</label>
+            <div class="fixed-date">Mardi 2 juin 2026 </div>
+            <input type="date" id="dateResa" value="2026-06-02" disabled style="background: rgba(255,255,240,0.15); color: #ffecb3;">
+            <small style="color:#FFE4B5; display:block; margin-top:5px;">Date non modifiable – soirée spéciale</small>
+        </div>
+        <div class="input-group">
+            <label>⏰ Horaire souhaité</label>
+            <select id="horaire">
+                <option value="19h00">19h00</option>
+                <option value="19h30">19h30</option>
+                <option value="20h00" selected>20h00</option>
+                <option value="20h30">20h30</option>
+                <option value="21h00">21h00</option>
+            </select>
+        </div>
+        <button id="validerResaBtn"> Valider la réservation </button>
+        <footer>Un E-mail de confirmation sera envoyé.</footer>
+    </div>
+
+    <!-- Zone surprise (cachée) -->
+    <div id="surpriseZone" class="surprise">
+        <div class="heart">🫶🏼</div>
+        <div class="question">
+            ¿Te quieres de ser mi polola ?
+        </div>
+        <div class="btn-reponse">
+            <button class="btn-oui" id="ouiBtn"> ¡SÍ, QUIERO! </button>
+            <button class="btn-non" id="nonBtn" disabled>🌙 No (désactivé)</button>
+        </div>
+        <div id="reponseMessage"></div>
+        <div class="heart" style="font-size:2rem">❤️‍🔥</div>
+    </div>
+</div>
+
+<script>
+    const validerBtn = document.getElementById('validerResaBtn');
+    const nomInput = document.getElementById('nomResa');
+    const nbPersonnesInput = document.getElementById('nbPersonnes');
+    const horaireSelect = document.getElementById('horaire');
+    const formContainer = document.getElementById('formContainer');
+    const surpriseZone = document.getElementById('surpriseZone');
+    const ouiBtn = document.getElementById('ouiBtn');
+    const nonBtn = document.getElementById('nonBtn');
+    const reponseMessageSpan = document.getElementById('reponseMessage');
+
+    // Validation du formulaire de réservation
+    validerBtn.addEventListener('click', () => {
+        const nom = nomInput.value.trim();
+        if (nom === "") {
+            alert("🍽️ Merci d'indiquer votre nom pour la réservation !");
+            nomInput.focus();
+            return;
+        }
+        const nbPersonnes = parseInt(nbPersonnesInput.value, 10);
+        if (isNaN(nbPersonnes) || nbPersonnes < 1) {
+            alert("Veuillez entrer un nombre de personnes valide (minimum 1).");
+            return;
+        }
+        const horaire = horaireSelect.value;
+        
+        // Petit message de confirmation flash (discret)
+        // On fait disparaître le formulaire avec animation
+        formContainer.style.transition = "opacity 0.4s ease";
+        formContainer.style.opacity = "0";
+        
+        setTimeout(() => {
+            formContainer.style.display = "none";
+            surpriseZone.classList.add("active");
+            
+            // Personnaliser un petit message avec les infos réservation (optionnel)
+            const questionDiv = document.getElementById('questionTexte');
+            // On ajoute un sous-texte mignon
+            const infoResa = document.createElement('div');
+            infoResa.style.fontSize = '0.9rem';
+            infoResa.style.marginTop = '0.8rem';
+            infoResa.style.background = 'rgba(0,0,0,0.4)';
+            infoResa.style.padding = '0.4rem 1rem';
+            infoResa.style.borderRadius = '2rem';
+            infoResa.style.color = '#FFE4B5';
+            infoResa.innerHTML = `📋 Réservation pour ${nom} (${nbPersonnes} personne${nbPersonnes>1 ? 's' : ''}) le mardi 2 juin à ${horaire} 🥂<br>Mais avant tout...`;
+            
+            const questionElement = document.querySelector('.question');
+            if (!document.getElementById('infoResaSpan')) {
+                infoResa.id = 'infoResaSpan';
+                questionElement.insertAdjacentElement('afterend', infoResa);
+            }
+        }, 400);
+    });
+
+    // BOUTON OUI : la seule option active
+    ouiBtn.addEventListener('click', () => {
+        reponseMessageSpan.innerHTML = "💘 ¡Sí, preciosa! 💘 <br> Maintenant, nous sommes pololos. Rendez-vous le mardi 2 juin pour fêter ça ensemble 💫";
+        reponseMessageSpan.style.background = "#4caf50aa";
+        // Désactiver les deux boutons après clic (pour éviter répétition)
+        ouiBtn.disabled = true;
+        nonBtn.disabled = true;
+        ouiBtn.style.opacity = "0.7";
+        
+        // Effet de confettis
+        confettiEffect();
+
+        // Optionnel : on peut ajouter une redirection ou un cœur qui explose
+        const heartSurprise = document.querySelector('.heart');
+        heartSurprise.style.animation = "pulse 0.5s 3";
+    });
+
+    // Bouton NON : on ne veut pas qu'il soit cliquable (désactivé HTML + JS sécurisé)
+    // Mais si quelqu'un arrive à cliquer (ancien navigateur), on redirige vers OUI
+    nonBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        // Message taquin
+        reponseMessageSpan.innerHTML = "😏 Ce bouton n'existe pas... Clique plutôt sur ¡SÍ! 💖";
+        reponseMessageSpan.style.background = "#ff9800aa";
+        // Faire clignoter le bouton OUI
+        ouiBtn.style.animation = "pulse 0.6s 2";
+        setTimeout(() => {
+            ouiBtn.style.animation = "";
+        }, 1200);
+    });
+
+    // Confettis maison
+    function confettiEffect() {
+        const canvas = document.createElement('canvas');
+        canvas.style.position = 'fixed';
+        canvas.style.top = '0';
+        canvas.style.left = '0';
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+        canvas.style.pointerEvents = 'none';
+        canvas.style.zIndex = '9999';
+        document.body.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        let particles = [];
+        const colors = ['#ff6a88', '#ffb347', '#4caf50', '#ff4d6d', '#ffd166', '#9c27b0', '#ff8c5a'];
+        
+        for (let i = 0; i < 180; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                size: Math.random() * 7 + 3,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                speedY: Math.random() * 6 + 3,
+                speedX: (Math.random() - 0.5) * 2.5,
+                rotation: Math.random() * 360
+            });
+        }
+        
+        let animationId;
+        let start = null;
+        
+        function draw(timestamp) {
+            if (!start) start = timestamp;
+            const elapsed = timestamp - start;
+            if (elapsed > 4500) {
+                cancelAnimationFrame(animationId);
+                canvas.remove();
+                return;
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let p of particles) {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                ctx.fillStyle = p.color;
+                ctx.save();
+                ctx.translate(p.x + p.size/2, p.y + p.size/2);
+                ctx.rotate(p.rotation * Math.PI / 180);
+                ctx.fillRect(-p.size/2, -p.size/3, p.size, p.size*0.7);
+                ctx.restore();
+            }
+            animationId = requestAnimationFrame(draw);
+        }
+        animationId = requestAnimationFrame(draw);
+    }
+</script>
+</body>
+</html>
