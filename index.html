@@ -1,494 +1,889 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Aloha Poké · Réservation</title>
-    <!-- Font Awesome pour les icônes réseaux -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aloha Poké · Réservation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        body {
-            background: #f8f6f2;  /* blanc cassé doux */
-            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1.5rem;
-        }
+    :root {
+      --green-deep:   #2b4a35;
+      --green-mid:    #4a7c59;
+      --green-soft:   #d4e6ca;
+      --green-pale:   #eef5e9;
+      --sand:         #f6f1e9;
+      --sand-dark:    #ede7da;
+      --coral:        #c8614f;
+      --coral-pale:   #f5e9e6;
+      --ink:          #1a2419;
+      --ink-mid:      #4a5e47;
+      --ink-muted:    #8fa086;
+      --white:        #ffffff;
+      --border:       rgba(43,74,53,0.12);
+    }
 
-        /* Carte principale */
-        .card {
-            max-width: 560px;
-            width: 100%;
-            background: #ffffff;
-            border-radius: 2rem;
-            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.02);
-            padding: 2rem 1.8rem;
-            transition: all 0.2s ease;
-        }
+    html { font-size: 16px; }
 
-        h1 {
-            font-size: 2rem;
-            font-weight: 600;
-            letter-spacing: -0.3px;
-            color: #2c3e2f;
-            margin-bottom: 0.25rem;
-        }
+    body {
+      font-family: 'Jost', sans-serif;
+      background-color: var(--sand);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      position: relative;
+      overflow-x: hidden;
+    }
 
-        .logo-poke {
-            display: inline-block;
-            font-size: 0.9rem;
-            background: #eef3e9;
-            padding: 0.2rem 1rem;
-            border-radius: 40px;
-            color: #5a7c4b;
-            margin-bottom: 1.5rem;
-        }
+    .bg-deco {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
 
-        .subhead {
-            color: #6c7a6a;
-            border-left: 3px solid #d4e0ca;
-            padding-left: 0.8rem;
-            margin: 1rem 0 1.8rem 0;
-            font-weight: 400;
-            font-size: 0.95rem;
-        }
+    .page-wrap,
+    .surprise-wrap { position: relative; z-index: 1; }
 
-        /* formulaire */
-        .input-group {
-            margin-bottom: 1.4rem;
-        }
+    /* ─── PAGE WRAPPER ─── */
+    .page-wrap {
+      width: 100%;
+      max-width: 1060px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 640px;
+      border-radius: 2rem;
+      overflow: hidden;
+      box-shadow: 0 32px 80px -20px rgba(26,36,25,0.18), 0 0 0 1px rgba(26,36,25,0.04);
+    }
 
-        label {
-            display: block;
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: #3a4a36;
-            margin-bottom: 0.4rem;
-            letter-spacing: 0.3px;
-        }
+    /* ─── LEFT PANEL ─── */
+    .panel-left {
+      background: var(--green-deep);
+      padding: 3.5rem 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
 
-        input, select {
-            width: 100%;
-            padding: 0.8rem 1rem;
-            border: 1px solid #e2e8e0;
-            border-radius: 1.5rem;
-            font-size: 0.95rem;
-            background: #ffffff;
-            font-family: inherit;
-            transition: 0.2s;
-            color: #1e2a1c;
-        }
+    .panel-left::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          -45deg,
+          transparent,
+          transparent 38px,
+          rgba(255,255,255,0.025) 38px,
+          rgba(255,255,255,0.025) 39px
+        );
+      pointer-events: none;
+    }
+    .panel-left::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(to right, transparent, rgba(212,230,202,0.4) 40%, rgba(212,230,202,0.15) 100%);
+      pointer-events: none;
+    }
 
-        input:focus, select:focus {
-            outline: none;
-            border-color: #bdd4ae;
-            box-shadow: 0 0 0 3px rgba(150, 190, 120, 0.2);
-        }
+    .brand-block { position: relative; z-index: 1; }
 
-        /* mini galerie pokés */
-        .poke-showcase {
-            background: #fefaf5;
-            border-radius: 1.2rem;
-            padding: 0.8rem 1rem;
-            margin: 1.5rem 0 1rem;
-            border: 1px solid #f0ede5;
-        }
+    .eyebrow {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--green-soft);
+      margin-bottom: 0.75rem;
+      opacity: 0.8;
+    }
 
-        .poke-showcase p {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-weight: 600;
-            color: #b7b9a8;
-            margin-bottom: 0.6rem;
-        }
+    .brand-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 4rem;
+      font-weight: 300;
+      color: var(--white);
+      line-height: 1;
+      letter-spacing: -1px;
+    }
 
-        .poke-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.6rem;
-        }
+    .brand-name span { font-style: italic; color: var(--green-soft); }
 
-        .poke-badge {
-            background: #f2f0ea;
-            padding: 0.3rem 1rem;
-            border-radius: 40px;
-            font-size: 0.8rem;
-            color: #4a5b42;
-            font-weight: 500;
-        }
+    .brand-tagline {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.45);
+      font-weight: 300;
+      line-height: 1.6;
+      max-width: 240px;
+    }
 
-        /* réseaux sociaux */
-        .socials {
-            display: flex;
-            gap: 1.5rem;
-            justify-content: center;
-            margin: 1.8rem 0 0.5rem;
-        }
+    /* Menu showcase */
+    .menu-section { position: relative; z-index: 1; }
 
-        .socials a {
-            color: #8b9a7a;
-            font-size: 1.4rem;
-            transition: 0.2s;
-        }
+    .menu-label {
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--green-soft);
+      opacity: 0.6;
+      margin-bottom: 1rem;
+    }
 
-        .socials a:hover {
-            color: #4f6b3c;
-            transform: translateY(-2px);
-        }
+    .menu-items {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
 
-        button {
-            background: #cfdfc2;
-            border: none;
-            width: 100%;
-            padding: 0.9rem;
-            border-radius: 3rem;
-            font-weight: 600;
-            font-size: 1rem;
-            color: #2f402a;
-            font-family: inherit;
-            cursor: pointer;
-            transition: 0.2s;
-            margin-top: 0.5rem;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
-        }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
 
-        button:hover {
-            background: #bed1ae;
-            transform: scale(1.01);
-        }
+    .menu-item-dot {
+      width: 5px; height: 5px;
+      background: var(--green-soft);
+      border-radius: 50%;
+      opacity: 0.5;
+      flex-shrink: 0;
+    }
 
-        hr {
-            margin: 1.8rem 0 0.8rem;
-            border: none;
-            height: 1px;
-            background: #ece9e0;
-        }
+    .menu-item-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.75);
+      font-weight: 300;
+    }
 
-        /* zone surprise (cachée) */
-        .surprise {
-            display: none;
-            margin-top: 1.8rem;
-            text-align: center;
-            animation: fadeIn 0.5s ease;
-        }
+    .menu-item-desc {
+      font-size: 0.68rem;
+      color: rgba(255,255,255,0.3);
+      font-weight: 300;
+      margin-left: auto;
+      letter-spacing: 0.3px;
+    }
 
-        .surprise.active {
-            display: block;
-        }
+    /* Hours */
+    .hours-block {
+      position: relative; z-index: 1;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 1.5rem;
+    }
 
-        .question {
-            font-size: 1.9rem;
-            font-weight: 500;
-            color: #4a6141;
-            margin: 1.2rem 0;
-            line-height: 1.3;
-        }
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 0.3rem;
+    }
 
-        .heart-icon {
-            font-size: 2.5rem;
-            color: #e0b3a2;
-            animation: pulse 1.4s infinite;
-        }
+    .hours-row strong {
+      color: rgba(255,255,255,0.55);
+      font-weight: 400;
+    }
 
-        .btn-group {
-            display: flex;
-            justify-content: center;
-            gap: 1.5rem;
-            margin: 1.5rem 0;
-        }
+    /* Left panel socials */
+    .left-socials {
+      position: relative; z-index: 1;
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.2rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
 
-        .btn-oui, .btn-non {
-            padding: 0.6rem 1.8rem;
-            border-radius: 3rem;
-            font-weight: 600;
-            font-size: 1rem;
-            border: none;
-            cursor: pointer;
-            transition: 0.2s;
-            font-family: inherit;
-        }
+    .left-socials a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px; height: 32px;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 50%;
+      color: rgba(255,255,255,0.45);
+      font-size: 0.75rem;
+      transition: border-color 0.2s, color 0.2s, transform 0.2s;
+      text-decoration: none;
+    }
 
-        .btn-oui {
-            background: #cfdfc2;
-            color: #2c3e2f;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-        }
+    .left-socials a:hover {
+      border-color: rgba(255,255,255,0.4);
+      color: rgba(255,255,255,0.9);
+      transform: translateY(-2px);
+    }
 
-        .btn-oui:hover {
-            background: #bfd3ac;
-            transform: scale(1.02);
-        }
+    /* ─── RIGHT PANEL ─── */
+    .panel-right {
+      background: var(--white);
+      padding: 3.5rem 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
 
-        .btn-non {
-            background: #eae7df;
-            color: #b6ac9a;
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
+    .panel-right::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, rgba(212,230,202,0.6), transparent 80%);
+      pointer-events: none;
+    }
 
-        #reponseMessage {
-            background: #f4f1ea;
-            padding: 0.7rem 1rem;
-            border-radius: 2rem;
-            font-size: 0.9rem;
-            color: #5d7353;
-            margin-top: 1rem;
-        }
+    .form-top {}
 
-        footer {
-            font-size: 0.7rem;
-            text-align: center;
-            color: #bbb9ab;
-            margin-top: 1.5rem;
-        }
+    .form-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.85rem;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.3px;
+    }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+    .form-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-weight: 300;
+      margin-bottom: 2rem;
+    }
 
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(1); }
-        }
-    </style>
+    /* Fields */
+    .field { margin-bottom: 1.2rem; }
+
+    .field label {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--ink-mid);
+      margin-bottom: 0.5rem;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: var(--ink);
+      background: var(--sand);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--green-mid);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(74,124,89,0.1);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: '';
+      position: absolute;
+      right: 14px; top: 50%;
+      transform: translateY(-50%);
+      width: 0; height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--ink-muted);
+      pointer-events: none;
+    }
+
+    /* Button */
+    .btn-reserve {
+      width: 100%;
+      background: var(--green-deep);
+      color: var(--white);
+      border: none;
+      padding: 1rem 1.5rem;
+      border-radius: 0.6rem;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-reserve:hover { background: var(--green-mid); transform: translateY(-1px); }
+
+    /* Socials */
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1.8rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--sand-dark);
+    }
+
+    .footer-addr {
+      font-size: 0.65rem;
+      color: var(--ink-muted);
+      font-weight: 300;
+      letter-spacing: 0.3px;
+    }
+    .footer-addr i { margin-right: 0.3rem; font-size: 0.6rem; }
+
+    .footer-copy {
+      font-size: 0.65rem;
+      color: var(--ink-muted);
+      font-weight: 300;
+      letter-spacing: 0.5px;
+    }
+
+    /* ══════════════════════════════════════
+       SURPRISE PAGE
+    ══════════════════════════════════════ */
+    .surprise-wrap {
+      display: none;
+      width: 100%;
+      max-width: 1060px;
+      min-height: 640px;
+      border-radius: 2rem;
+      overflow: hidden;
+      box-shadow: 0 32px 80px -20px rgba(26,36,25,0.18), 0 0 0 1px rgba(26,36,25,0.04);
+      grid-template-columns: 1fr 1fr;
+      animation: fadeIn 0.5s ease;
+    }
+    .surprise-wrap.active {
+      display: grid;
+    }
+
+    /* Left panel same as before */
+    .surprise-left {
+      background: var(--green-deep);
+      padding: 3.5rem 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .surprise-left::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 340px; height: 340px;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 50%;
+    }
+    .surprise-left::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; left: -60px;
+      width: 240px; height: 240px;
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 50%;
+    }
+
+    .resa-confirm {
+      position: relative; z-index: 1;
+    }
+
+    .resa-confirm .confirm-label {
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--green-soft);
+      opacity: 0.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .resa-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .resa-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .resa-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .resa-row-key {
+      font-size: 0.6rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      font-weight: 400;
+    }
+
+    .resa-row-val {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      color: var(--white);
+      font-weight: 300;
+    }
+
+    /* Right panel */
+    .surprise-right {
+      background: var(--white);
+      padding: 3.5rem 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .heart-single {
+      font-size: 1.3rem;
+      color: var(--coral);
+      margin-bottom: 2rem;
+      animation: pulse 2s infinite;
+    }
+
+    .surprise-q {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.6rem;
+      font-weight: 300;
+      color: var(--ink);
+      line-height: 1.2;
+      letter-spacing: -0.5px;
+      margin-bottom: 0.75rem;
+    }
+    .surprise-q em {
+      font-style: italic;
+      color: var(--green-mid);
+    }
+
+    .surprise-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-weight: 300;
+      margin-bottom: 2.5rem;
+      line-height: 1.6;
+    }
+
+    .s-btn-group {
+      display: flex;
+      gap: 0.75rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+
+    .s-btn-yes {
+      flex: 1;
+      background: var(--green-deep);
+      color: var(--white);
+      border: none;
+      padding: 0.85rem 1.5rem;
+      border-radius: 0.6rem;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .s-btn-yes:hover { background: var(--green-mid); transform: translateY(-1px); }
+
+    .s-btn-no {
+      flex: 1;
+      background: transparent;
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+      padding: 0.85rem 1.5rem;
+      border-radius: 0.6rem;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    .s-response {
+      display: none;
+      width: 100%;
+      padding: 1.2rem 1.5rem;
+      border-radius: 0.6rem;
+      font-size: 0.85rem;
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--ink-mid);
+      border: 1px solid var(--border);
+      background: var(--green-pale);
+      animation: fadeIn 0.4s ease;
+    }
+    .s-response.visible { display: block; }
+    .s-response.no-msg { background: var(--coral-pale); border-color: rgba(200,97,79,0.15); color: var(--coral); }
+
+    /* Canvas confetti */
+    #confetti-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 720px) {
+      .page-wrap, .surprise-wrap {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+      }
+      .panel-left, .surprise-left { padding: 2.5rem 2rem; }
+      .menu-items { display: none; }
+      .hours-block { display: none; }
+      .brand-name { font-size: 3rem; }
+      .panel-right, .surprise-right { padding: 2.5rem 2rem; }
+    }
+  </style>
 </head>
 <body>
 
-<div class="card">
-    <!-- Section Réservation (visible initialement) -->
-    <div id="resaContainer">
-        <div style="display: flex; justify-content: space-between; align-items: baseline;">
-            <h1>aloha poké</h1>
-            <span class="logo-poke"><i class="fas fa-seedling"></i> bowl & wellness</span>
-        </div>
-        <div class="subhead">Poké frais, personnalisable. Réserve ta table ou à emporter.</div>
+<!-- ══ BACKGROUND SVG BOTANIQUE ══ -->
+<div class="bg-deco" aria-hidden="true">
+  <svg width="100%" height="100%" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <!-- Fines lignes diagonales coin haut-gauche -->
+    <line x1="-40" y1="180" x2="220" y2="-40" stroke="#4a7c59" stroke-width="0.5" opacity="0.12"/>
+    <line x1="-40" y1="260" x2="300" y2="-40" stroke="#4a7c59" stroke-width="0.5" opacity="0.08"/>
+    <line x1="-40" y1="340" x2="380" y2="-40" stroke="#4a7c59" stroke-width="0.5" opacity="0.06"/>
 
-        <!-- Petite vitrine de pokés -->
-        <div class="poke-showcase">
-            <p><i class="fas fa-fish"></i> nos pokés signatures</p>
-            <div class="poke-list">
-                <span class="poke-badge">🐟 Saumon Yuzu</span>
-                <span class="poke-badge">🍣 Thon Épicé</span>
-                <span class="poke-badge">🥑 Tofu Avocat</span>
-                <span class="poke-badge">🍤 Crevette Coco</span>
-                <span class="poke-badge">🐙 Chili Lime</span>
-            </div>
-        </div>
+    <!-- Tige verticale gauche avec feuilles -->
+    <line x1="60" y1="0" x2="60" y2="900" stroke="#2b4a35" stroke-width="0.6" opacity="0.09"/>
+    <!-- Feuilles sur la tige gauche -->
+    <path d="M60 150 Q30 130 20 100 Q50 115 60 150Z" fill="#4a7c59" opacity="0.1"/>
+    <path d="M60 150 Q90 135 100 108 Q68 120 60 150Z" fill="#4a7c59" opacity="0.07"/>
+    <path d="M60 310 Q22 288 14 258 Q52 275 60 310Z" fill="#4a7c59" opacity="0.09"/>
+    <path d="M60 310 Q98 292 106 262 Q70 278 60 310Z" fill="#4a7c59" opacity="0.06"/>
+    <path d="M60 480 Q28 460 18 430 Q55 448 60 480Z" fill="#4a7c59" opacity="0.08"/>
+    <path d="M60 480 Q92 462 102 432 Q67 450 60 480Z" fill="#4a7c59" opacity="0.06"/>
+    <path d="M60 640 Q24 618 15 586 Q53 604 60 640Z" fill="#2b4a35" opacity="0.07"/>
+    <path d="M60 640 Q96 622 105 590 Q69 608 60 640Z" fill="#2b4a35" opacity="0.05"/>
 
-        <div class="input-group">
-            <label><i class="far fa-user"></i> Nom / prénom</label>
-            <input type="text" id="nomClient" placeholder="Votre nom" autocomplete="off">
-        </div>
-        <div class="input-group">
-            <label><i class="fas fa-users"></i> Nombre de convives</label>
-            <input type="number" id="nbPersonnes" min="1" max="12" value="2" step="1">
-        </div>
-        <div class="input-group">
-            <label><i class="far fa-calendar-alt"></i> Date de réservation</label>
-            <input type="date" id="dateResa">
-        </div>
-        <div class="input-group">
-            <label><i class="far fa-clock"></i> Horaire</label>
-            <select id="horaire">
-                <option value="12:00">12h00</option>
-                <option value="12:30">12h30</option>
-                <option value="13:00">13h00</option>
-                <option value="19:00">19h00</option>
-                <option value="19:30">19h30</option>
-                <option value="20:00" selected>20h00</option>
-                <option value="20:30">20h30</option>
-            </select>
-        </div>
+    <!-- Tige diagonale droite avec feuilles -->
+    <line x1="1380" y1="0" x2="1380" y2="900" stroke="#2b4a35" stroke-width="0.6" opacity="0.07"/>
+    <line x1="1340" y1="0" x2="1340" y2="900" stroke="#4a7c59" stroke-width="0.4" opacity="0.05"/>
+    <path d="M1380 200 Q1348 180 1338 150 Q1368 165 1380 200Z" fill="#4a7c59" opacity="0.09"/>
+    <path d="M1380 200 Q1412 182 1422 152 Q1390 167 1380 200Z" fill="#4a7c59" opacity="0.06"/>
+    <path d="M1380 420 Q1344 398 1334 366 Q1372 383 1380 420Z" fill="#4a7c59" opacity="0.08"/>
+    <path d="M1380 420 Q1416 400 1426 368 Q1390 385 1380 420Z" fill="#4a7c59" opacity="0.05"/>
+    <path d="M1380 650 Q1350 630 1340 600 Q1372 616 1380 650Z" fill="#2b4a35" opacity="0.07"/>
 
-        <!-- Réseaux sociaux (première page) -->
-        <div class="socials">
-            <a href="#" target="_blank"><i class="fab fa-instagram"></i></a>
-            <a href="#" target="_blank"><i class="fab fa-facebook"></i></a>
-            <a href="#" target="_blank"><i class="fab fa-tiktok"></i></a>
-            <a href="#" target="_blank"><i class="fas fa-envelope"></i></a>
-        </div>
+    <!-- Petite branche coin bas-gauche -->
+    <path d="M0 820 Q80 780 140 820" stroke="#4a7c59" stroke-width="0.8" fill="none" opacity="0.1"/>
+    <path d="M40 810 Q20 760 50 730" stroke="#4a7c59" stroke-width="0.6" fill="none" opacity="0.08"/>
+    <path d="M50 730 Q30 710 42 688 Q62 708 50 730Z" fill="#4a7c59" opacity="0.09"/>
+    <path d="M50 730 Q70 712 58 688 Q40 710 50 730Z" fill="#4a7c59" opacity="0.06"/>
+    <path d="M40 810 Q60 768 90 758" stroke="#4a7c59" stroke-width="0.5" fill="none" opacity="0.07"/>
+    <path d="M90 758 Q96 732 112 722 Q102 742 90 758Z" fill="#4a7c59" opacity="0.08"/>
 
-        <button id="reserverBtn"><i class="fas fa-heart"></i> Réserver & surprise</button>
-        <footer>✨ après la réservation, une douce surprise t'attend ✨</footer>
-    </div>
+    <!-- Petite branche coin haut-droit -->
+    <path d="M1440 80 Q1360 120 1300 80" stroke="#2b4a35" stroke-width="0.8" fill="none" opacity="0.08"/>
+    <path d="M1400 90 Q1420 50 1390 20" stroke="#2b4a35" stroke-width="0.6" fill="none" opacity="0.07"/>
+    <path d="M1390 20 Q1372 2 1384 -16 Q1400 4 1390 20Z" fill="#2b4a35" opacity="0.08"/>
+    <path d="M1400 90 Q1380 52 1350 44" stroke="#2b4a35" stroke-width="0.5" fill="none" opacity="0.06"/>
+    <path d="M1350 44 Q1328 30 1332 8 Q1352 24 1350 44Z" fill="#2b4a35" opacity="0.07"/>
 
-    <!-- Zone surprise (cachée au départ) -->
-    <div id="surpriseZone" class="surprise">
-        <div class="heart-icon"><i class="fas fa-heart"></i><i class="fas fa-heart"></i></div>
-        <div class="question">
-            ¿Te quieres de ser mi polola ?
-        </div>
-        <div class="btn-group">
-            <button class="btn-oui" id="ouiBtn">💖 ¡SÍ, quiero! 💖</button>
-            <button class="btn-non" id="nonBtn" disabled>🌙 No gracias</button>
-        </div>
-        <div id="reponseMessage"></div>
-        <div class="heart-icon" style="font-size: 1.6rem;"><i class="fas fa-leaf"></i></div>
-    </div>
+    <!-- Grain texture léger via filtre -->
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feBlend in="SourceGraphic" mode="overlay"/></filter>
+    <rect width="100%" height="100%" filter="url(#grain)" opacity="0.018"/>
+  </svg>
 </div>
 
+<!-- ══ PAGE 1 — RÉSERVATION ══ -->
+<div class="page-wrap" id="mainWrap">
+
+  <!-- Left -->
+  <div class="panel-left">
+    <div class="brand-block">
+      <p class="eyebrow">Bowl &amp; Wellness · Strasbourg</p>
+      <h1 class="brand-name">Aloha<br><span>Poké</span></h1>
+      <p class="brand-tagline">Poké bowls frais et personnalisables, préparés à la commande avec des produits de saison.</p>
+    </div>
+
+    <div class="menu-section">
+      <p class="menu-label">Nos signatures</p>
+      <div class="menu-items">
+        <div class="menu-item">
+          <span class="menu-item-dot"></span>
+          <span class="menu-item-name">Saumon Yuzu</span>
+          <span class="menu-item-desc">Base riz · avocat</span>
+        </div>
+        <div class="menu-item">
+          <span class="menu-item-dot"></span>
+          <span class="menu-item-name">Thon Épicé</span>
+          <span class="menu-item-desc">Base quinoa · mangue</span>
+        </div>
+        <div class="menu-item">
+          <span class="menu-item-dot"></span>
+          <span class="menu-item-name">Tofu Avocat</span>
+          <span class="menu-item-desc">Base edamame · sésame</span>
+        </div>
+        <div class="menu-item">
+          <span class="menu-item-dot"></span>
+          <span class="menu-item-name">Crevette Coco</span>
+          <span class="menu-item-desc">Base riz · ananas</span>
+        </div>
+        <div class="menu-item">
+          <span class="menu-item-dot"></span>
+          <span class="menu-item-name">Chili Lime</span>
+          <span class="menu-item-desc">Base mélange · concombre</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hours-block">
+      <div class="hours-row"><strong>Lun — Ven</strong> <span>12h00 — 14h30 · 19h00 — 22h00</span></div>
+      <div class="hours-row"><strong>Sam — Dim</strong> <span>12h00 — 22h30</span></div>
+      <div class="left-socials">
+        <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" title="TikTok"><i class="fab fa-tiktok"></i></a>
+        <a href="#" title="X / Twitter"><i class="fab fa-x-twitter"></i></a>
+        <a href="#" title="Email"><i class="fas fa-envelope"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right -->
+  <div class="panel-right">
+    <div class="form-top">
+      <h2 class="form-heading">Réserver une table</h2>
+      <p class="form-sub">Remplis le formulaire, nous confirmons sous 24h.</p>
+
+      <div class="field">
+        <label>Nom &amp; prénom</label>
+        <input type="text" id="nom" placeholder="Votre nom" autocomplete="off">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Convives</label>
+          <input type="number" id="nb" min="1" max="12" value="2">
+        </div>
+        <div class="field">
+          <label>Horaire</label>
+          <div class="select-wrap">
+            <select id="horaire">
+              <option value="12:00">12h00</option>
+              <option value="12:30">12h30</option>
+              <option value="13:00">13h00</option>
+              <option value="19:00">19h00</option>
+              <option value="19:30">19h30</option>
+              <option value="20:00" selected>20h00</option>
+              <option value="20:30">20h30</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="date">
+      </div>
+
+      <button class="btn-reserve" id="btnReserver">Réserver</button>
+    </div>
+
+    <div class="form-footer">
+      <span class="footer-addr"><i class="fas fa-location-dot"></i> 12 rue des Bouchers, Strasbourg</span>
+      <span class="footer-copy">© 2026 Aloha Poké</span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ PAGE 2 — SURPRISE ══ -->
+<div class="surprise-wrap" id="surpriseWrap">
+
+  <!-- Left : récap réservation -->
+  <div class="surprise-left">
+    <div class="resa-confirm">
+      <p class="confirm-label">Réservation enregistrée</p>
+      <div class="resa-detail">
+        <div class="resa-row">
+          <span class="resa-row-key">Nom</span>
+          <span class="resa-row-val" id="s-nom">—</span>
+        </div>
+        <div class="resa-row">
+          <span class="resa-row-key">Date</span>
+          <span class="resa-row-val" id="s-date">—</span>
+        </div>
+        <div class="resa-row">
+          <span class="resa-row-key">Horaire</span>
+          <span class="resa-row-val" id="s-horaire">—</span>
+        </div>
+        <div class="resa-row">
+          <span class="resa-row-key">Convives</span>
+          <span class="resa-row-val" id="s-nb">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right : question -->
+  <div class="surprise-right">
+    <div class="heart-single">&#9829;</div>
+
+    <p class="surprise-q">
+      ¿Te quieres<br>
+      <em>de ser</em><br>
+      mi polola&nbsp;?
+    </p>
+    <p class="surprise-sub">Une dernière question, avant de confirmer définitivement.</p>
+
+    <div class="s-btn-group">
+      <button class="s-btn-yes" id="btnOui">Sí, quiero</button>
+      <button class="s-btn-no" id="btnNon" disabled>No gracias</button>
+    </div>
+
+    <div class="s-response" id="sResponse"></div>
+  </div>
+</div>
+
+
 <script>
-    // Gestion de la date : empêcher les dates passées + afficher un message si trop ancien
-    const dateInput = document.getElementById('dateResa');
-    // Date minimale : aujourd'hui (on ne peut pas réserver dans le passé)
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
-    const todayStr = `${yyyy}-${mm}-${dd}`;
-    dateInput.min = todayStr;
-    // Option : suggérer une date par défaut = dans 3 jours
-    let defaultDate = new Date();
-    defaultDate.setDate(today.getDate() + 3);
-    dateInput.value = defaultDate.toISOString().split('T')[0];
+  /* ── Date setup ── */
+  const dateEl = document.getElementById('date');
+  const today  = new Date();
+  const pad    = n => String(n).padStart(2,'0');
+  const todayStr = `${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+  dateEl.min   = todayStr;
+  const def = new Date();
+  def.setDate(today.getDate() + 3);
+  dateEl.value = def.toISOString().split('T')[0];
 
-    const reserverBtn = document.getElementById('reserverBtn');
-    const resaContainer = document.getElementById('resaContainer');
-    const surpriseZone = document.getElementById('surpriseZone');
-    const nomClient = document.getElementById('nomClient');
-    const nbPersonnesInput = document.getElementById('nbPersonnes');
-    const horaireSelect = document.getElementById('horaire');
-    const ouiBtn = document.getElementById('ouiBtn');
-    const nonBtn = document.getElementById('nonBtn');
-    const reponseMsg = document.getElementById('reponseMessage');
+  /* ── Réserver ── */
+  document.getElementById('btnReserver').addEventListener('click', () => {
+    const nom  = document.getElementById('nom').value.trim();
+    if (!nom) { alert('Indique ton prénom pour la réservation.'); return; }
+    const nb   = parseInt(document.getElementById('nb').value, 10);
+    if (isNaN(nb) || nb < 1) { alert('Choisis un nombre de personnes valide.'); return; }
+    const date = dateEl.value;
+    if (!date) { alert('Sélectionne une date.'); return; }
+    const horaire = document.getElementById('horaire').value;
 
-    // Validation et basculement vers la surprise
-    reserverBtn.addEventListener('click', () => {
-        const nom = nomClient.value.trim();
-        if (nom === "") {
-            alert("🌸 Aloha ! Indique ton nom pour la réservation, s’il te plaît 🌸");
-            nomClient.focus();
-            return;
-        }
-        const nb = parseInt(nbPersonnesInput.value, 10);
-        if (isNaN(nb) || nb < 1) {
-            alert("Choisis un nombre de personnes valide (1 minimum)");
-            return;
-        }
-        const dateChoisie = dateInput.value;
-        if (!dateChoisie) {
-            alert("Veuillez sélectionner une date de réservation.");
-            return;
-        }
-        // Vérification supplémentaire : date choisie >= aujourd'hui (déjà gérée par min, mais au cas où)
-        const selectedDate = new Date(dateChoisie);
-        if (selectedDate < new Date(todayStr)) {
-            alert("La date ne peut pas être dans le passé. Choisis un jour à venir ✨");
-            return;
-        }
+    /* Format date FR */
+    const [y,m,d] = date.split('-');
+    const dateFR = `${d} / ${m} / ${y}`;
 
-        // On peut stocker les infos pour un message personnalisé plus tard
-        const horaire = horaireSelect.value;
+    /* Populate page 2 */
+    document.getElementById('s-nom').textContent     = nom;
+    document.getElementById('s-date').textContent    = dateFR;
+    document.getElementById('s-horaire').textContent = horaire;
+    document.getElementById('s-nb').textContent      = `${nb} personne${nb > 1 ? 's' : ''}`;
 
-        // Transition douce : masquer la réservation
-        resaContainer.style.transition = "opacity 0.25s ease";
-        resaContainer.style.opacity = "0";
-        setTimeout(() => {
-            resaContainer.style.display = "none";
-            surpriseZone.classList.add("active");
+    /* Transition */
+    const main = document.getElementById('mainWrap');
+    main.style.transition = 'opacity 0.3s ease';
+    main.style.opacity    = '0';
+    setTimeout(() => {
+      main.style.display = 'none';
+      document.getElementById('surpriseWrap').classList.add('active');
+    }, 300);
+  });
 
-            // Ajouter une petite note avec le nom et la date (élégant)
-            const questionDiv = document.querySelector('.question');
-            if (!document.getElementById('resaNote')) {
-                const note = document.createElement('div');
-                note.id = 'resaNote';
-                note.style.fontSize = '0.75rem';
-                note.style.marginTop = '0.5rem';
-                note.style.background = '#f2efe7';
-                note.style.display = 'inline-block';
-                note.style.padding = '0.2rem 1rem';
-                note.style.borderRadius = '2rem';
-                note.style.color = '#7b8c6e';
-                note.innerHTML = `🍍 ${nom} · table pour ${nb} · ${dateChoisie} à ${horaire}`;
-                questionDiv.insertAdjacentElement('afterend', note);
-            }
-        }, 250);
-    });
+  /* ── Bouton Oui ── */
+  document.getElementById('btnOui').addEventListener('click', function () {
+    const r = document.getElementById('sResponse');
+    r.className = 's-response visible';
+    r.innerHTML = `<strong>¡Ay, qué bonito !</strong><br>
+    Nous sommes maintenant pololos. À tout de suite au Aloha Poké pour fêter ça.`;
+    this.disabled = true;
+    document.getElementById('btnNon').disabled = true;
+    this.style.opacity = '0.5';
+    confetti();
+  });
 
-    // BOUTON OUI : seul vrai choix actif
-    ouiBtn.addEventListener('click', () => {
-        reponseMsg.innerHTML = "💞 ¡Ay, qué bonito! 💞 <br> Maintenant nous sommes pololos. Rendez-vous au Aloha Poké pour fêter ça 💛";
-        reponseMsg.style.background = "#e6f0e2";
-        ouiBtn.disabled = true;
-        nonBtn.disabled = true;
-        ouiBtn.style.opacity = "0.7";
-        // Petits confettis légers
-        lancerConfettis();
-    });
+  /* ── Bouton Non (déco) ── */
+  document.getElementById('btnNon').addEventListener('click', function (e) {
+    e.preventDefault();
+    const r = document.getElementById('sResponse');
+    r.className = 's-response no-msg visible';
+    r.textContent = 'Ce bouton n\'est pas disponible. Clique sur « Sí, quiero ».';
+  });
 
-    // Bouton NON : inactif mais si quelqu'un clique (disabled ne devrait pas permettre mais on prévient)
-    nonBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        reponseMsg.innerHTML = "🌸 Ce bouton est juste pour la déco… Clique plutôt sur « ¡SÍ, quiero! » 🌸";
-        reponseMsg.style.background = "#fce9e1";
-        // Animation douce sur le bouton oui
-        ouiBtn.style.animation = "pulse 0.5s 2";
-        setTimeout(() => { ouiBtn.style.animation = ""; }, 1000);
-    });
+  /* ── Confettis ── */
+  function confetti() {
+    const canvas = document.createElement('canvas');
+    canvas.id = 'confetti-canvas';
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
 
-    // Confettis maison très léger (sobre)
-    function lancerConfettis() {
-        const canvas = document.createElement('canvas');
-        canvas.style.position = 'fixed';
-        canvas.style.top = '0';
-        canvas.style.left = '0';
-        canvas.style.width = '100%';
-        canvas.style.height = '100%';
-        canvas.style.pointerEvents = 'none';
-        canvas.style.zIndex = '1000';
-        document.body.appendChild(canvas);
-        const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        
-        let particles = [];
-        const couleurs = ['#cfdfc2', '#e0b3a2', '#f4cfb6', '#aac7a0', '#f8e3c2'];
-        for (let i = 0; i < 100; i++) {
-            particles.push({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height - canvas.height,
-                size: Math.random() * 6 + 2,
-                color: couleurs[Math.floor(Math.random() * couleurs.length)],
-                speedY: Math.random() * 4 + 2,
-                speedX: (Math.random() - 0.5) * 1.5,
-                rot: Math.random() * 360
-            });
-        }
-        let animId;
-        let debut = null;
-        function dessiner(temps) {
-            if (!debut) debut = temps;
-            if (temps - debut > 3500) {
-                cancelAnimationFrame(animId);
-                canvas.remove();
-                return;
-            }
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let p of particles) {
-                p.y += p.speedY;
-                p.x += p.speedX;
-                ctx.fillStyle = p.color;
-                ctx.save();
-                ctx.translate(p.x + p.size/2, p.y + p.size/2);
-                ctx.rotate(p.rot * Math.PI/180);
-                ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.6);
-                ctx.restore();
-            }
-            animId = requestAnimationFrame(dessiner);
-        }
-        animId = requestAnimationFrame(dessiner);
-    }
+    const cols = ['#2b4a35','#4a7c59','#d4e6ca','#c8614f','#f6f1e9','#a0be92'];
+    const pts  = Array.from({ length: 130 }, () => ({
+      x:  Math.random() * canvas.width,
+      y:  Math.random() * canvas.height - canvas.height,
+      w:  Math.random() * 7 + 3,
+      h:  Math.random() * 4 + 2,
+      c:  cols[Math.floor(Math.random() * cols.length)],
+      vy: Math.random() * 3 + 1.5,
+      vx: (Math.random() - 0.5) * 1.2,
+      r:  Math.random() * 360
+    }));
+
+    let t0 = null;
+    (function frame(t) {
+      if (!t0) t0 = t;
+      if (t - t0 > 4200) { canvas.remove(); return; }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pts.forEach(p => {
+        p.y += p.vy; p.x += p.vx; p.r += 1.5;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.r * Math.PI / 180);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      requestAnimationFrame(frame);
+    })(0);
+  }
 </script>
 </body>
 </html>
